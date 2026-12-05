@@ -49,11 +49,14 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // Admin Check
+  // Auth Check
   const { data: { user } } = await supabase.auth.getUser()
-  
-  // Proteksi Dashboard
-  if (path.startsWith('/dashboard')) {
+
+  const isDashboard = path === '/dashboard' || path.startsWith('/dashboard/')
+  const isHistory = path === '/History' || path.startsWith('/History/')
+
+  // Proteksi Dashboard (admin / boss only)
+  if (isDashboard) {
     if (!user) {
       return NextResponse.redirect(new URL('/auth/Login', request.url))
     }
@@ -67,6 +70,11 @@ export async function proxy(request: NextRequest) {
     if (profile?.role !== 'admin' && profile?.role !== 'boss') {
       return NextResponse.redirect(new URL('/', request.url))
     }
+  }
+
+  // Proteksi History (harus login)
+  if (isHistory && !user) {
+    return NextResponse.redirect(new URL('/auth/Login', request.url))
   }
 
   // Proteksi Login

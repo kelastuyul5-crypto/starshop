@@ -1,7 +1,6 @@
-const hour = new Date().getHours();
+export const greetingTime = (now: Date = new Date()) => {
 
-export const greetingTime = () => {
-
+    const hour = now.getHours();
     let greeting = "";
 
     if (hour < 12) {

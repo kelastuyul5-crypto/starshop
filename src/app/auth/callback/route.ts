@@ -2,10 +2,19 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
+function getSafeRedirect(next: string | null): string {
+  // Only allow same-origin, absolute paths. Reject protocol-relative (//evil.com)
+  // and backslash tricks that browsers may treat as external redirects.
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
+    return '/dashboard'
+  }
+  return next
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/dashboard'
+  const next = getSafeRedirect(searchParams.get('next'))
 
   if (code) {
     const cookieStore = await cookies()
